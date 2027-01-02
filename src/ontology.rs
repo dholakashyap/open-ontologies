@@ -243,7 +243,9 @@ impl OntologyService {
             store.insert(&quad?)?;
         }
 
-        let raw_issues = Self::collect_lint_issues(&store)?;
+        let mut raw_issues = Self::collect_lint_issues(&store)?;
+        let skos = crate::skos_lint::check(&store)?;
+        raw_issues.extend(skos.issues);
         let (issues, suppressed) = crate::feedback::apply_feedback(db, "lint", "type", raw_issues);
 
         // `issue_count` stays over `issues` only; `suppressed` lists what
@@ -253,11 +255,38 @@ impl OntologyService {
             "issue_count": issues.len(),
             "suppressed_count": suppressed.len(),
             "suppressed": suppressed,
+            // What the rules had to look at. Without it, a file with nothing
+            // to examine and a clean file gave the same answer (#637).
+            "classes_examined": Self::count_declared(&store, &[
+                "http://www.w3.org/2002/07/owl#Class",
+                "http://www.w3.org/2000/01/rdf-schema#Class",
+            ])?,
+            "properties_examined": Self::count_declared(&store, &[
+                "http://www.w3.org/2002/07/owl#ObjectProperty",
+                "http://www.w3.org/2002/07/owl#DatatypeProperty",
+            ])?,
+            "skos_concepts_examined": skos.concepts,
         })
         .to_string())
     }
 
-    /// Lint an ontology -- check for missing labels, comments, domains, ranges.
+    /// How many named things are declared as one of `types`, each once.
+    fn count_declared(store: &Store, types: &[&str]) -> anyhow::Result<usize> {
+        let rdf_type = oxigraph::model::vocab::rdf::TYPE;
+        let mut found = std::collections::HashSet::new();
+        for ty in types {
+            let ty = oxigraph::model::NamedNodeRef::new(ty)?;
+            for quad in store.quads_for_pattern(None, Some(rdf_type), Some(ty.into()), None) {
+                if let oxigraph::model::NamedOrBlankNode::NamedNode(subject) = quad?.subject {
+                    found.insert(subject);
+                }
+            }
+        }
+        Ok(found.len())
+    }
+
+    /// Lint an ontology -- check for missing labels, comments, domains, ranges,
+    /// and the labels and hierarchy of SKOS concepts.
     pub fn lint(content: &str) -> anyhow::Result<String> {
         Self::lint_with_feedback(content, None)
     }

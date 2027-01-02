@@ -143,6 +143,7 @@ pub mod server;
 pub mod shacl;
 pub mod shacl_report;
 pub mod shacl_verified;
+pub mod skos_lint;
 #[cfg(unix)]
 pub mod socket;
 #[cfg(windows)]

@@ -23,6 +23,13 @@ All notable changes to Open Ontologies are documented here.
 
 ### Fixed
 
+- **`lint` checks SKOS vocabularies and says what it examined (#637).** A file
+  with only SKOS concepts was reported as having 0 issues, because no rule read
+  them. Lint now reports more than one `prefLabel` in a language, a label used
+  in two label properties, a concept related to its own ancestor, a `broader`
+  loop, a concept without a label, and a synonym that is another concept's
+  preferred label. The report has `classes_examined`, `properties_examined` and
+  `skos_concepts_examined`.
 - **owl-dl, the EL classifier and the first-order export now list SWRL rules
   as not modelled (#624).** They never read the rules, but an ontology with
   rules was still reported as complete. Found by @TheHugoHypothesis.

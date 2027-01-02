@@ -623,7 +623,7 @@ impl OpenOntologiesServer {
         OntologyService::diff(&old, &new).unwrap_or_else(Self::err_json)
     }
 
-    #[tool(name = "onto_lint", description = "Check an ontology for quality issues: missing labels, comments, domains, ranges")]
+    #[tool(name = "onto_lint", description = "Check an ontology for quality issues: missing labels, comments, domains, ranges, and the labels and hierarchy of SKOS concepts. Reports how many classes, properties and concepts it examined, so 0 issues over 0 examined is not a pass")]
     pub async fn onto_lint(&self, Parameters(input): Parameters<OntoLintInput>) -> String {
         use crate::ontology::OntologyService;
         let content = if input.inline.unwrap_or(false) {

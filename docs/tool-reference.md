@@ -169,7 +169,7 @@ and `tests/tool_annotations_test.rs` fails if a registered tool has none.
 | `onto_invariant_remove` | Remove a registered BC+ invariant by name. |
 | `onto_justify` | AXIOM PINPOINTING: which ASSERTED triples are responsible for a conclusion, or for a contradiction. |
 | `onto_lineage` | Get the compact lineage log for the current or specified session. |
-| `onto_lint` | Check an ontology for quality issues: missing labels, comments, domains, ranges |
+| `onto_lint` | Check an ontology for quality issues: missing labels, comments, domains, ranges. For SKOS concepts: more than one `prefLabel` in a language, a label used in two label properties, `related` to an ancestor, a `broader` loop, a missing label, and a synonym that is the preferred label of another concept. `classes_examined`, `properties_examined` and `skos_concepts_examined` say what it looked at |
 | `onto_lint_feedback` | Accept or dismiss a lint issue to improve future lint runs. |
 | `onto_load` | Load an ontology file or inline Turtle content into the in-memory ontology store. |
 | `onto_lock` | Lock IRIs against removal and against changes to their own statements: plan lists a locked removal under `locked_violations` and a changed statement under `locked_changes`, and apply refuses either unless the mode is `force`. |

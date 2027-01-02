@@ -409,7 +409,7 @@ enum Commands {
     Query { query: String },
     /// Compare two ontology files
     Diff { old_path: String, new_path: String },
-    /// Lint: check for missing labels, domains, ranges
+    /// Lint: check for missing labels, comments, domains, ranges, and SKOS labels and hierarchy
     Lint { input: String },
     /// Defects: check the ONTOLOGY against itself, before any data is judged by it.
     ///
